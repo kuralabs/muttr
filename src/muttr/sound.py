@@ -40,8 +40,10 @@ def _play_gstreamer(sound):
 
     # Initialize GStreamer
     import gi
+
     gi.require_version('Gst', '1.0')
     from gi.repository import Gst
+
     Gst.init(None)
 
     # Prepare player
@@ -81,7 +83,7 @@ def _play_aplay(sound):
 
     aplay = which('aplay')
     if not aplay:
-        raise RuntimeError('aplay isn\'t available')
+        raise RuntimeError("aplay isn't available")
 
     run([aplay, '-q', str(sound)])
 

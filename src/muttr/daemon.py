@@ -68,12 +68,13 @@ class Daemon:
 
         # Create profiles hot keys controls
         for profile_key, profile_data in config.changer.options:
-
-            profile = Namespace({
-                'card_profile': None,
-                'source': '',
-                'sink': '',
-            })
+            profile = Namespace(
+                {
+                    'card_profile': None,
+                    'source': '',
+                    'sink': '',
+                }
+            )
             profile.update(profile_data)
 
             changer = Changer(
@@ -87,7 +88,9 @@ class Daemon:
             hotkey = profile_data.get('hotkey')
             if hotkey:
                 self._hotkeys[hotkey] = self.create_changer_activate(
-                    hotkey, changer, profile_key,
+                    hotkey,
+                    changer,
+                    profile_key,
                 )
                 log.info(f'Registering {hotkey} for profile {profile_key} ...')
 
@@ -112,6 +115,7 @@ class Daemon:
         """
         Create a closure to bind a hotkey with an action callback.
         """
+
         def on_activate():
             log.info(f'Received {hotkey}. Activating action {option} ...')
             callback = f'on_activate_{option.replace("hotkey_", "", 1)}'

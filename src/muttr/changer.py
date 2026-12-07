@@ -72,9 +72,7 @@ class Changer:
                     self.client.pulse.default_set(source)
                     break
             else:
-                raise RuntimeError(
-                    f'Source {self.source!r} could not be found'
-                )
+                raise RuntimeError(f'Source {self.source!r} could not be found')
 
         if self.sink:
             for sink in self.client.find_all_sinks():
@@ -82,9 +80,7 @@ class Changer:
                     self.client.pulse.default_set(sink)
                     break
             else:
-                raise RuntimeError(
-                    f'Sink {self.sink!r} could not be found'
-                )
+                raise RuntimeError(f'Sink {self.sink!r} could not be found')
 
 
 __all__ = [

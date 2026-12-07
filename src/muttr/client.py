@@ -73,11 +73,11 @@ class Client:
             logger('  Sources:')
             for source in sorted(
                 (
-                    source for source in
-                    self.pulse.source_list()
+                    source
+                    for source in self.pulse.source_list()
                     if (
-                        source.card == card.index and
-                        source.monitor_of_sink_name is None
+                        source.card == card.index
+                        and source.monitor_of_sink_name is None
                     )
                 ),
                 key=lambda s: s.index,
@@ -92,8 +92,8 @@ class Client:
             logger('  Sinks:')
             for sink in sorted(
                 (
-                    sink for sink in
-                    self.pulse.sink_list()
+                    sink
+                    for sink in self.pulse.sink_list()
                     if sink.card == card.index
                 ),
                 key=lambda s: s.name,

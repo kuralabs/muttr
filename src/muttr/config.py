@@ -50,11 +50,13 @@ def load_config(
     :return: The final, overriden and merged configuration.
     :rtype: dict
     """
-    config = Namespace(loads(
-        (files(__package__) / 'data' / 'config.toml').read_text(
-            encoding='utf-8'
+    config = Namespace(
+        loads(
+            (files(__package__) / 'data' / 'config.toml').read_text(
+                encoding='utf-8'
+            )
         )
-    ))
+    )
 
     for systemconf in systemconfs:
         systemconf = Path(systemconf).expanduser()
@@ -62,14 +64,10 @@ def load_config(
         if systemconf.is_file():
             log.info(f'Found {systemconf} file. Reading ...')
 
-            config.update(loads(
-                systemconf.read_text(encoding='utf-8')
-            ))
+            config.update(loads(systemconf.read_text(encoding='utf-8')))
 
     for configfile in configs:
-        config.update(loads(
-            configfile.read_text(encoding='utf-8')
-        ))
+        config.update(loads(configfile.read_text(encoding='utf-8')))
 
     return config.muttr
 

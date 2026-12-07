@@ -92,8 +92,6 @@ target-version = "py312"
 # flake8-equivalent rule set: pycodestyle (E, W), pyflakes (F) and
 # pep8-naming (N). Import sorting (I) is intentionally left out.
 select = ["E", "W", "F", "N"]
-# N818 (exception names ending in Error) is off by default in pep8-naming.
-ignore = ["N818"]
 
 [tool.ruff.format]
 quote-style = "single"

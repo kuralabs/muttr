@@ -29,7 +29,7 @@ from .daemon import Daemon
 from .changer import Changer
 from .sound import play_sound
 from .config import load_config
-from .args import InvalidArguments, parse_args
+from .args import InvalidArgumentsError, parse_args
 
 
 log = getLogger(__name__)
@@ -39,7 +39,7 @@ def main():
     # Parse arguments
     try:
         args = parse_args()
-    except InvalidArguments:
+    except InvalidArgumentsError:
         return 1
 
     config = load_config(args.configs)
@@ -53,16 +53,16 @@ def main():
 
     # Change command
     if args.command == 'change':
-        profile = Namespace({
-            'card_profile': None,
-            'source': '',
-            'sink': '',
-        })
+        profile = Namespace(
+            {
+                'card_profile': None,
+                'source': '',
+                'sink': '',
+            }
+        )
 
         try:
-            profile.update(
-                getattr(config.changer.options, args.name)
-            )
+            profile.update(getattr(config.changer.options, args.name))
         except AttributeError:
             log.error(
                 f'Unknown profile {args.name!r}. '
@@ -82,26 +82,20 @@ def main():
         except PulseIndexError as e:
             log.error(
                 f'Unable to change to the selected profile {args.name!r}. '
-                f'Card, source or sink couldn\'t be found: {e}'
+                f"Card, source or sink couldn't be found: {e}"
             )
             return 1
 
-        log.info(
-            'PulseAudio was successfully changed to:'
-        )
+        log.info('PulseAudio was successfully changed to:')
         if changer.card_profile:
             log.info(
                 f'Profile: {changer.card_profile[1]!r} '
                 f'(Card: {changer.card_profile[0]!r})'
             )
         if changer.source:
-            log.info(
-                f'Source: {changer.source!r}'
-            )
+            log.info(f'Source: {changer.source!r}')
         if changer.sink:
-            log.info(
-                f'Sink: {changer.sink!r}'
-            )
+            log.info(f'Sink: {changer.sink!r}')
 
         return 0
 
@@ -118,8 +112,7 @@ def main():
 
         if args.sounds:
             sound = (
-                files(__package__) / 'data' / 'sounds' /
-                f'{args.command}d.wav'
+                files(__package__) / 'data' / 'sounds' / f'{args.command}d.wav'
             )
             play_sound(sound)
         return 0

@@ -20,8 +20,14 @@ Argument management module.
 from pathlib import Path
 from argparse import ArgumentParser
 from logging import (
-    ERROR, WARNING, DEBUG, INFO,
-    StreamHandler, getLogger, Formatter, basicConfig,
+    ERROR,
+    WARNING,
+    DEBUG,
+    INFO,
+    StreamHandler,
+    getLogger,
+    Formatter,
+    basicConfig,
 )
 
 from colorlog import ColoredFormatter
@@ -37,11 +43,7 @@ COLOR_FORMAT = (
     '{log_color}{levelname:8}{reset} | '
     '{log_color}{message}{reset}'
 )
-SIMPLE_FORMAT = (
-    '  {asctime} | '
-    '{levelname:8} | '
-    '{message}'
-)
+SIMPLE_FORMAT = '  {asctime} | {levelname:8} | {message}'
 LEVELS = {
     0: ERROR,
     1: WARNING,
@@ -50,11 +52,12 @@ LEVELS = {
 }
 
 
-class InvalidArguments(Exception):
+class InvalidArgumentsError(Exception):
     """
     Typed exception that allows to fail in argument parsing and verification
     without quitting the process.
     """
+
     pass
 
 
@@ -73,13 +76,9 @@ def validate_args(args):
     level = LEVELS.get(args.verbosity, DEBUG)
 
     if not args.colorize:
-        formatter = Formatter(
-            fmt=SIMPLE_FORMAT, style='{'
-        )
+        formatter = Formatter(fmt=SIMPLE_FORMAT, style='{')
     else:
-        formatter = ColoredFormatter(
-            fmt=COLOR_FORMAT, style='{'
-        )
+        formatter = ColoredFormatter(fmt=COLOR_FORMAT, style='{')
 
     handler = StreamHandler()
     handler.setFormatter(formatter)
@@ -100,19 +99,12 @@ def validate_args(args):
         if not files:
             continue
 
-        files = [
-            Path(file)
-            for file in files
-        ]
+        files = [Path(file) for file in files]
 
         # Check if exists
-        missing = [
-            file
-            for file in files
-            if not file.exists()
-        ]
+        missing = [file for file in files if not file.exists()]
         if missing:
-            raise InvalidArguments(
+            raise InvalidArgumentsError(
                 'No such {}: {}'.format(
                     human,
                     ', '.join(map(str, missing)),
@@ -120,23 +112,16 @@ def validate_args(args):
             )
 
         # Check if valid
-        invalid = [
-            file
-            for file in files
-            if not checker(file)
-        ]
+        invalid = [file for file in files if not checker(file)]
         if invalid:
-            raise InvalidArguments(
+            raise InvalidArgumentsError(
                 'Invalid {} {}'.format(
                     human,
                     ', '.join(map(str, invalid)),
                 )
             )
 
-        files = [
-            file.resolve()
-            for file in files
-        ]
+        files = [file.resolve() for file in files]
 
         setattr(args, argsattr, files)
 
@@ -163,7 +148,8 @@ def parse_args(argv=None):
 
     # Standard options
     parser.add_argument(
-        '-v', '--verbose',
+        '-v',
+        '--verbose',
         action='count',
         dest='verbosity',
         default=0,
@@ -178,18 +164,19 @@ def parse_args(argv=None):
         '--no-color',
         action='store_false',
         dest='colorize',
-        help='Do not colorize the log output'
+        help='Do not colorize the log output',
     )
     parser.add_argument(
         '--no-sounds',
         action='store_false',
         dest='sounds',
-        help='Do not play sounds on actions'
+        help='Do not play sounds on actions',
     )
 
     # Configuration
     parser.add_argument(
-        '-c', '--config',
+        '-c',
+        '--config',
         action='append',
         dest='configs',
         default=[],
@@ -203,20 +190,17 @@ def parse_args(argv=None):
 
     # Mute command
     cmd_mute = subparsers.add_parser(  # noqa
-        'mute',
-        help='Mute all (or configured) audio inputs'
+        'mute', help='Mute all (or configured) audio inputs'
     )
 
     # Unmute command
     cmd_unmute = subparsers.add_parser(  # noqa
-        'unmute',
-        help='Unmute all (or configured) audio inputs'
+        'unmute', help='Unmute all (or configured) audio inputs'
     )
 
     # Change command
     cmd_change = subparsers.add_parser(  # noqa
-        'change',
-        help='Change profile, inputs and outputs'
+        'change', help='Change profile, inputs and outputs'
     )
     cmd_change.add_argument(
         'name',
@@ -234,8 +218,7 @@ def parse_args(argv=None):
 
     # Daemon command
     cmd_daemon = subparsers.add_parser(  # noqa
-        'daemon',
-        help='Launch the Muttr daemon'
+        'daemon', help='Launch the Muttr daemon'
     )
 
     # Parse and validate arguments
@@ -243,7 +226,7 @@ def parse_args(argv=None):
 
     try:
         args = validate_args(args)
-    except InvalidArguments as e:
+    except InvalidArgumentsError as e:
         log.critical(e)
         raise e
 

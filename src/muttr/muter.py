@@ -55,10 +55,7 @@ class Muter:
         :return: True if all sources are muted.
         :rtype: bool
         """
-        return all(
-            bool(source.mute)
-            for source in self.find()
-        )
+        return all(bool(source.mute) for source in self.find())
 
     def mute(self):
         """
