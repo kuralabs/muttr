@@ -65,9 +65,18 @@ actions using your keyboard. This is great when using macropads!
 Install
 =======
 
+Muttr depends on ``pynput``, which requires a native build. Install the build
+dependencies first:
+
 .. code-block:: sh
 
-    $ sudo pip3 install muttr
+    $ sudo apt install build-essential python3-dev
+
+Then install Muttr:
+
+.. code-block:: sh
+
+    $ uv tool install muttr
     $ muttr --version
 
 
@@ -181,10 +190,10 @@ By default, the following hotkeys are supported:
 ::
 
     [muttr.daemon]
-    hotkey_mute = "<ctrl>+<alt>+m"
-    hotkey_unmute = "<ctrl>+<alt>+u"
-    hotkey_mute_toggle = "<cmd_l>+<alt>+m"
-    hotkey_change_cycle = "<cmd_l>+<alt>+c"
+    hotkey_mute = "<ctrl>+<alt>+s"
+    hotkey_unmute = "<ctrl>+<alt>+d"
+    hotkey_mute_toggle = "<ctrl>+<alt>+m"
+    hotkey_change_cycle = "<ctrl>+<alt>+c"
 
 :hotkey_mute: Mute all sources.
 :hotkey_unmute: Unmute all sources.
@@ -202,11 +211,11 @@ Using the previous example:
 ::
 
     [muttr.changer.options.music]
-    hotkey = "<cmd_l>+<alt>+1"
+    hotkey = "<ctrl>+<alt>+1"
     sink = "M-Track 2X2M Digital Stereo (IEC958)"
 
     [muttr.changer.options.meeting]
-    hotkey = "<cmd_l>+<alt>+2"
+    hotkey = "<ctrl>+<alt>+2"
     card_profile = [
         "bluez_card.20_74_CF_92_CD_06",
         "Headset Head Unit (HSP/HFP)",
@@ -215,11 +224,11 @@ Using the previous example:
     sink = "OpenComm by Shokz"
 
     [muttr.changer.options.game]
-    hotkey = "<cmd_l>+<alt>+3"
+    hotkey = "<ctrl>+<alt>+3"
     source = "SteelSeries Arctis 7 Analog Mono"
     sink = "SteelSeries Arctis 7 Analog Stereo"
 
-With the above configuration the hotkeys ``CMD+ALT+1`` can be used to change to
+With the above configuration the hotkeys ``CTRL+ALT+1`` can be used to change to
 the ``music`` audio profile, and so on.
 
 
