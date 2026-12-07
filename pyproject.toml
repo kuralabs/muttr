@@ -1,0 +1,100 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "muttr"
+dynamic = ["version"]
+authors = [{name = "KuraLabs S.R.L", email = "info@kuralabs.io"}]
+description = "Mute all inputs, or change audio outputs and inputs easily."
+readme = "README.rst"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    # Connect to PulseAudio
+    "pulsectl",
+    # Listen to keyboard events
+    #     NOTE: Requires native build
+    #         sudo apt install build-essential python3-dev
+    "pynput",
+    # Read configuration files
+    "tomli",
+    # Recursive merging and dict to object
+    "objns",
+    # Colored logging
+    "colorlog",
+]
+
+[project.urls]
+Repository = "https://github.com/kuralabs/muttr"
+
+[project.scripts]
+muttr = "muttr.__main__:main"
+
+[dependency-groups]
+test = [
+    "pytest",
+    "pytest-cov",
+    "packaging",
+]
+doc = [
+    "sphinx",
+    "furo",
+    "sphinx-copybutton",
+    "sphinx-design",
+    "autoapi",
+    "plantweb",
+    "pygments-github-lexers",
+]
+lint = [
+    "ruff",
+]
+dev = [
+    {include-group = "test"},
+    {include-group = "doc"},
+    {include-group = "lint"},
+    "ipdb",
+    "pprintpp",
+]
+
+[tool.setuptools.dynamic]
+version = {attr = "muttr.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"muttr.data" = ["**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+log_cli = true
+log_cli_level = "INFO"
+log_date_format = "%Y-%m-%dT%H:%M:%S"
+log_cli_format = "%(asctime)s,%(msecs)03.0f | %(levelname)-8s | %(processName)s | %(name)-5s:%(lineno)-4d | %(message)s"
+junit_family = "xunit2"
+
+[tool.ruff]
+line-length = 80
+target-version = "py312"
+
+[tool.ruff.lint]
+# flake8-equivalent rule set: pycodestyle (E, W), pyflakes (F) and
+# pep8-naming (N). Import sorting (I) is intentionally left out.
+select = ["E", "W", "F", "N"]
+# N818 (exception names ending in Error) is off by default in pep8-naming.
+ignore = ["N818"]
+
+[tool.ruff.format]
+quote-style = "single"
+line-ending = "lf"

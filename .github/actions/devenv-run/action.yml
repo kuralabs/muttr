@@ -1,0 +1,46 @@
+name: Run in development environment
+description: >-
+  Build the Dev Container, reusing the image cached in the GitHub Container
+  Registry, and run a command inside it. The checkout is mounted as the
+  workspace, so files written by the command are available to later steps.
+
+inputs:
+  run:
+    description: Command to run inside the Dev Container.
+    required: false
+    default: "true"
+  push:
+    description: >-
+      Push the image to the registry cache: "never", or "filter" to push only
+      on pushes to the main branch.
+    required: false
+    default: never
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve image name
+      id: image
+      shell: bash
+      run: |
+        # Container registry names must be lowercase.
+        echo "name=ghcr.io/${GITHUB_REPOSITORY,,}-devcontainer" >> "${GITHUB_OUTPUT}"
+
+    - name: Log in to the GitHub Container Registry
+      uses: docker/login-action@v4
+      with:
+        registry: ghcr.io
+
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+
+    - name: Run in Dev Container
+      uses: devcontainers/ci@v0.3
+      with:
+
+        imageName: ${{ steps.image.outputs.name }}
+        cacheFrom: ${{ steps.image.outputs.name }}
+        push: ${{ inputs.push }}
+        refFilterForPush: refs/heads/main
+        eventFilterForPush: push
+        runCmd: ${{ inputs.run }}

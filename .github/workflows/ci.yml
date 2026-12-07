@@ -1,0 +1,119 @@
+# Continuous integration. All checks run inside the Dev Container, the same
+# environment used for local development.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+
+# Cancel superseded pull request runs.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  # Build the Dev Container image, and refresh the registry cache from main.
+  devenv:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build development environment
+        uses: ./.github/actions/devenv-run
+        with:
+          push: filter
+
+  lint:
+    needs: devenv
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check code style and formatting
+        uses: ./.github/actions/devenv-run
+        with:
+          run: tox -e lint
+
+  test:
+    needs: devenv
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Run tests
+        uses: ./.github/actions/devenv-run
+        with:
+          run: |
+            set -e
+            trap 'mkdir -p reports; for report in tests.xml coverage.xml coverage.md htmlcov; do cp -a ".tox/test/tmp/${report}" reports/ 2> /dev/null || true; done' EXIT
+            tox -e test
+
+      - name: Publish coverage summary
+        if: always()
+        run: |
+          if [ -f reports/coverage.md ]; then
+              cat reports/coverage.md >> "${GITHUB_STEP_SUMMARY}"
+          fi
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+
+          name: test-reports-${{ github.run_attempt }}
+          path: reports
+          if-no-files-found: ignore
+
+  doc:
+    needs: devenv
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build documentation
+        uses: ./.github/actions/devenv-run
+        with:
+          # Artifacts skip hidden directories like .tox, so copy the output.
+          run: tox -e doc && cp -a .tox/doc/tmp/html doc-html
+
+      - name: Upload documentation
+        uses: actions/upload-artifact@v7
+        with:
+
+          name: doc-html-${{ github.run_attempt }}
+          path: doc-html
+
+  build:
+    needs: devenv
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build package
+        uses: ./.github/actions/devenv-run
+        with:
+          run: tox -e build
+
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+
+          name: dist-${{ github.run_attempt }}
+          path: dist

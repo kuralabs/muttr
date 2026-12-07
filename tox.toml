@@ -1,0 +1,73 @@
+requires = ["tox>=4.22", "tox-uv>=1.11"]
+env_list = ["lint", "test", "doc", "build"]
+
+[env_run_base]
+change_dir = "{env_tmp_dir}"
+pass_env = ["HOME"]
+
+[env.run]
+description = "Run the package executable"
+deps = ["ipdb"]
+commands = [
+    # NOTE: Invoking as module instead of using the executable directly
+    # to work around uv/tox-uv edge case with editable installs that ship
+    # an executable (https://github.com/astral-sh/uv/issues/11266)
+    ["python", "-m", "muttr", "-vvv", { replace = "posargs", extend = true }],
+]
+
+[env.build]
+description = "Build the source distribution and wheel"
+skip_install = true
+deps = ["build"]
+commands = [
+    ["python", "-c", "import shutil; shutil.rmtree('{tox_root}/dist', ignore_errors=True)"],
+    ["python", "-m", "build", "--outdir", "{tox_root}/dist", "{tox_root}"],
+]
+
+[env.lint]
+description = "Check code style and formatting"
+skip_install = true
+dependency_groups = ["lint"]
+commands = [
+    ["ruff", "check", "{tox_root}"],
+    ["ruff", "format", "--check", "--diff", "{tox_root}"],
+]
+
+[env.format]
+description = "Fix code style and formatting"
+skip_install = true
+dependency_groups = ["lint"]
+commands = [
+    ["ruff", "check", "--fix", "{tox_root}"],
+    ["ruff", "format", "{tox_root}"],
+]
+
+[env.doc]
+description = "Build the HTML documentation"
+dependency_groups = ["doc"]
+# Import pynput without an X server, so autoapi can document all modules
+set_env = { PYNPUT_BACKEND = "dummy" }
+allowlist_externals = ["dot"]
+commands = [
+    ["sphinx-build", "-W", "--keep-going", "-b", "html", "-d", "doctrees", "{tox_root}/doc/", "html"],
+    ["python", "-c", "print('>> You may now run:\\nwebdev {env_tmp_dir}/html/')"],
+]
+
+[env.test]
+description = "Run the test suite and collect coverage"
+dependency_groups = ["test"]
+# Import pynput without an X server
+set_env = { PYNPUT_BACKEND = "dummy" }
+commands = [
+    [
+        "pytest", "-s",
+        "--junitxml=tests.xml",
+        "--cov=muttr",
+        "--cov-report=xml",
+        "--cov-report=html",
+        "--cov-report=markdown:coverage.md",
+        "--cov-report=term",
+        { replace = "posargs", extend = true },
+        "{tox_root}/test",
+    ],
+]

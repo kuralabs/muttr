@@ -1,20 +1,27 @@
-*.py[cod]
+# Bytecode
 __pycache__
 
 # Packages
-*.egg
-*.egg-info
 dist/*
 build/*
+*.egg-info
+
+# Virtual environment
+.venv
 
 # Sphinx
-doc/_build/*
 doc/muttr/*
 
 # Tox
 .tox/*
 .cache/*
 .coverage
+.pytest_cache
+.ruff_cache
+
+# CI artifacts
+reports
+doc-html
 
 # Misc
 *~

@@ -1,0 +1,77 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "tox: all",
+            "type": "shell",
+            "command": "tox",
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "tox: test",
+            "type": "shell",
+            "command": "tox",
+            "args": ["-e", "test", "--", "${input:toxArgs}"],
+            "group": "test",
+            "problemMatcher": []
+        },
+        {
+            "label": "tox: lint",
+            "type": "shell",
+            "command": "tox",
+            "args": ["-e", "lint"],
+            "group": "test",
+            "problemMatcher": []
+        },
+        {
+            "label": "tox: format",
+            "type": "shell",
+            "command": "tox",
+            "args": ["-e", "format"],
+            "group": "none",
+            "problemMatcher": []
+        },
+        {
+            "label": "tox: doc",
+            "type": "shell",
+            "command": "tox",
+            "args": ["-e", "doc"],
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "doc: serve",
+            "type": "shell",
+            "command": "webdev",
+            "args": [".tox/doc/tmp/html"],
+            "group": "none",
+            "isBackground": true,
+            "problemMatcher": []
+        },
+        {
+            "label": "tox: build",
+            "type": "shell",
+            "command": "tox",
+            "args": ["-e", "build"],
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "tox: run",
+            "type": "shell",
+            "command": "tox",
+            "args": ["-e", "run", "--", "${input:toxArgs}"],
+            "group": "none",
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "toxArgs",
+            "description": "Additional arguments to pass to tox (leave empty for none)",
+            "type": "promptString",
+            "default": ""
+        }
+    ]
+}
