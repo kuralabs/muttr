@@ -23,7 +23,7 @@ from logging import getLogger
 
 from objns import Namespace
 from pulsectl import PulseIndexError
-from pkg_resources import resource_filename
+from importlib.resources import files
 
 from .muter import Muter
 from .client import Client
@@ -119,9 +119,9 @@ def main():
             log.info(f'    -> {source.description}')
 
         if args.sounds:
-            sound = resource_filename(
-                __package__,
-                f'data/sounds/{args.command}d.wav',
+            sound = (
+                files(__package__) / 'data' / 'sounds' /
+                f'{args.command}d.wav'
             )
             play_sound(sound)
         return 0

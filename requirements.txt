@@ -4,9 +4,6 @@ pulsectl
 # Listen to keyboard events
 pynput
 
-# Package data and other packages metadata
-setuptools
-
 # Read configuration files
 tomli
 

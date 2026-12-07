@@ -29,7 +29,7 @@ except ImportError:
     from tomli import loads
 
 from objns import Namespace
-from pkg_resources import resource_string
+from importlib.resources import files
 
 
 log = getLogger(__name__)
@@ -53,9 +53,9 @@ def load_config(
     :rtype: dict
     """
     config = Namespace(loads(
-        resource_string(
-            __package__, 'data/config.toml'
-        ).decode(encoding='utf-8')
+        (files(__package__) / 'data' / 'config.toml').read_text(
+            encoding='utf-8'
+        )
     ))
 
     for systemconf in systemconfs:

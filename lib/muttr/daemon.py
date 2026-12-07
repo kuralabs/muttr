@@ -25,7 +25,7 @@ from collections import OrderedDict
 
 from objns import Namespace
 from pynput.keyboard import GlobalHotKeys
-from pkg_resources import resource_filename
+from importlib.resources import files
 
 from .muter import Muter
 from .changer import Changer
@@ -107,10 +107,7 @@ class Daemon:
         if not self.sounds:
             return
 
-        sound = resource_filename(
-            __package__,
-            f'data/sounds/{action}d.wav',
-        )
+        sound = files(__package__) / 'data' / 'sounds' / f'{action}d.wav'
         play_sound(sound)
 
     def create_global_activate(self, hotkey, option):

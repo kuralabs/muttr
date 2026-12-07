@@ -22,7 +22,7 @@ Client to interact with the PulseAudio server.
 from logging import getLogger
 
 from pulsectl import Pulse
-from pkg_resources import get_distribution
+from importlib.metadata import version
 
 
 log = getLogger(__name__)
@@ -50,7 +50,7 @@ class Client:
             f'Connected to PulseAudio Server '
             f'{info.server_name!r} v{info.server_version} as '
             f'{info.user_name}@{info.host_name} '
-            f'using pulsectl version {get_distribution("pulsectl")}'
+            f'using pulsectl version {version("pulsectl")}'
         )
 
         for card in sorted(
